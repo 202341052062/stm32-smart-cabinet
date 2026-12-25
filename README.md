@@ -1,6 +1,6 @@
 # 智能储物柜 · 从柜端采集到网页预警
 
-[![Offline checks](https://github.com/202341052062/stm32-smart-cabinet/actions/workflows/check.yml/badge.svg)](https://github.com/202341052062/stm32-smart-cabinet/actions/workflows/check.yml)　[项目图片与介绍](https://wangnan-robotics.partedtomato.chatgpt.site/#project-cabinet) · [全部项目](https://github.com/202341052062/robotics-portfolio)
+[![Offline checks](https://github.com/202341052062/stm32-smart-cabinet/actions/workflows/check.yml/badge.svg)](https://github.com/202341052062/stm32-smart-cabinet/actions/workflows/check.yml)　[项目图片与介绍](https://202341052062.github.io/robotics-portfolio/#project-cabinet) · [全部项目](https://github.com/202341052062/robotics-portfolio)
 
 **综合实训课程设计**　STM32 / ESP32 / RFID / Web 监控
 
@@ -8,7 +8,7 @@
 
 我把传感器读数、柜门状态和报警来源接入监控页面，并用 C 和 Python 联测遥测数据。图集中网页由课程原界面加载演示数据，未连接现场设备。
 
-[打开 12 组柜端评分回放](https://wangnan-robotics.partedtomato.chatgpt.site/cabinet-replay.html) · [回放页源码](cabinet/monitor.html)
+[打开 12 组柜端评分回放](https://202341052062.github.io/robotics-portfolio/cabinet-replay.html) · [回放页源码](cabinet/monitor.html)
 
 先切换第 9 和第 10 条，观察柜门同样打开时，闯入标志为何不同。再选第 11 条，看烟雾出现后主要来源如何变化。下载后也可直接用浏览器打开 `cabinet/monitor.html`。回放页为后续制作的只读演示，下方图集保留课程原界面。
 

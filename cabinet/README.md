@@ -2,7 +2,7 @@
 
 **课程设计 · STM32F103ZET6 / ESP32 / ESP32-CAM**
 
-[多图展示](../README.md) · [个人作品集](https://wangnan-robotics.partedtomato.chatgpt.site/#project-cabinet)
+[多图展示](../README.md) · [个人作品集](https://202341052062.github.io/robotics-portfolio/#project-cabinet)
 
 ## 现场控制与网页如何协作
 
