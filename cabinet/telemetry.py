@@ -22,8 +22,10 @@ def decode(frame):
         if name != key:
             raise ValueError('missing or reordered field')
         if key in ('t', 'h'):
-            if not re.fullmatch(r'[0-9]{1,3}\.[0-9]{1,3}', value):
+            if not re.fullmatch(r'[0-9]{1,3}\.[0-9]', value):
                 raise ValueError('invalid fixed-point field')
+            if int(value.split('.')[0]) > 255:
+                raise ValueError('integer part exceeds one byte')
             record[key] = float(value)
         else:
             if not re.fullmatch(r'[0-9]{1,3}', value):
@@ -38,6 +40,23 @@ def decode(frame):
 
 
 DEMO = b'#T,t=22.5,h=58.0,s=8,a=2,d=0,v=1,p=0,i=0,b=1,lv=1,rs=55,sc=6,lk=1,fn=0\r\n'
+
+
+# Human-readable fields from fuzzy.h and the course firmware's #T interface.
+SOURCES = ('无', '温度', '湿度', '烟雾', '空气质量', '门磁', '振动', '人体感应',
+           '刷卡结果', '未授权刷卡次数', '布防状态')
+
+
+def describe(record):
+    """Summarize a decoded line. Door position alone says nothing about access."""
+    level = ('正常', '预警', '险情')[record['lv']]
+    lock = ('闭锁', '开锁', '故障')[record['lk']]
+    fan = ('停止', '运行', '故障')[record['fn']]
+    door = '开' if record['d'] else '关'
+    intrusion = '有' if record['i'] else '无'
+    return (f"{level}（{record['rs']} 分）｜主因 {SOURCES[record['sc']]}｜"
+            f"柜门{door}｜闯入标志 {intrusion}｜门锁{lock}｜风扇{fan}")
+
 
 if __name__ == '__main__':
     print(decode(DEMO))
