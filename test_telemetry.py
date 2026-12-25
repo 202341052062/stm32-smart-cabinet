@@ -1,7 +1,9 @@
 """作品集整理阶段新增。拒绝损坏的遥测与错误的对照输出。"""
 import unittest
+import json
+from pathlib import Path
 from cabinet.telemetry import decode, DEMO, describe
-from cabinet.check_fixture import check, check_row, CASES
+from cabinet.check_fixture import check, check_monitor, check_row, CASES
 
 
 class WireTests(unittest.TestCase):
@@ -63,3 +65,12 @@ class WireTests(unittest.TestCase):
             with self.subTest(new=new), self.assertRaises(ValueError):
                 decode(DEMO.replace(old, new))
         self.assertEqual(decode(DEMO.replace(b'h=58.0', b'h=100.0'))['h'], 100)
+
+    def test_monitor_rejects_stale_or_reordered_records(self):
+        page = (Path(__file__).parent / 'cabinet/monitor.html').read_text(encoding='utf-8')
+        rows = json.loads(page.split('id="samples">')[1].split('</script>')[0])
+        lines = [row['wire'].encode('ascii') for row in rows]
+        check_monitor(page, lines)
+        self.assertRaises(ValueError, check_monitor, page, lines[::-1])
+        self.assertRaises(ValueError, check_monitor, page.replace('rs=55', 'rs=54'), lines)
+        self.assertRaises(ValueError, check_monitor, '', lines)

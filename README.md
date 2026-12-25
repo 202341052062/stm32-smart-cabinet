@@ -8,6 +8,10 @@
 
 我把传感器读数、柜门状态和报警来源接入监控页面，并用 C 和 Python 联测遥测数据。图集中网页由课程原界面加载演示数据，未连接现场设备。
 
+[打开 12 组柜端评分回放](https://wangnan-robotics.partedtomato.chatgpt.site/cabinet-replay.html) · [回放页源码](cabinet/monitor.html)
+
+先切换第 9 和第 10 条，观察柜门同样打开时，闯入标志为何不同。再选第 11 条，看烟雾出现后主要来源如何变化。下载后也可直接用浏览器打开 `cabinet/monitor.html`。回放页为后续制作的只读演示，下方图集保留课程原界面。
+
 ## 本地演示
 
 在仓库根目录使用 Python 3.10 或以上版本，仅依赖标准库。

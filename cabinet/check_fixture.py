@@ -1,5 +1,6 @@
 """作品集整理阶段新增。交叉验证原始串口字节、C 输出及固定预期。"""
 import argparse
+import json
 from dataclasses import dataclass
 from pathlib import Path
 import subprocess
@@ -57,12 +58,24 @@ def check_row(wire, reference, case):
         raise ValueError(f'{name}: decoder disagrees with C')
 
 
+def check_monitor(page, rows):
+    """The public replay must show the same labeled lines as the C fixture."""
+    raw = page.split('<script type="application/json" id="samples">', 1)
+    if len(raw) != 2:
+        raise ValueError('monitor data is missing')
+    items = json.loads(raw[1].split('</script>', 1)[0])
+    actual = [(r['id'], r['wire'].encode('ascii')) for r in items]
+    if actual != [(c.name, row) for c, row in zip(CASES, rows, strict=True)]:
+        raise ValueError('monitor differs from the C fixture')
+
+
 def check(stdout, stderr):
     rows, refs = stdout.splitlines(keepends=True), stderr.splitlines()
     if len(rows) != len(CASES) or len(refs) != len(CASES):
         raise ValueError('wrong row count')
     for row, ref, case in zip(rows, refs, CASES):
         check_row(row, ref, case)
+    check_monitor(Path(__file__).with_name('monitor.html').read_text(encoding='utf-8'), rows)
     expected = [decode(row) for row in rows]
     for step in (1, 17, len(stdout)):
         stream = TelemetryStream()
@@ -80,4 +93,4 @@ if __name__ == '__main__':
     exe = parser.parse_args().fixture.resolve(strict=True)
     run = subprocess.run([str(exe)], capture_output=True, check=True, timeout=10)
     check(run.stdout, run.stderr)
-    print(f'C -> #T -> Python: {len(CASES)} cases passed (34/35, 64/65, invalid env, door flags, tied sources, reset)')
+    print(f'C -> #T -> Python + HTML: {len(CASES)} cases passed (34/35, 64/65, invalid env, door flags, tied sources, reset)')

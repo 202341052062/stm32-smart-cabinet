@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>智能储物柜 · 柜端评分回放</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#112944;font:16px/1.65 "Microsoft YaHei","PingFang SC",sans-serif}a{color:#1650bd;text-underline-offset:4px}main{max-width:1060px;margin:auto;padding:28px 26px 36px}
+nav,header,.controls,.stage,.metrics,.controls div,footer{display:flex;justify-content:space-between;align-items:center;gap:14px}
+nav,footer{flex-wrap:wrap;font-size:14px;color:#425b76}nav b{display:inline-flex;align-items:center;gap:10px}nav b:before{content:"";height:14px;width:14px;background:#1956ce;border-radius:4px}
+header{margin:26px 0 20px}h1,h2,p{margin:0}h1{font-size:30px;line-height:1.4}header p{margin-top:7px;color:#49617b}small{font:600 12px/1.6 Consolas,monospace;letter-spacing:.04em}header strong{background:#e2ecff;padding:6px 12px;border-radius:6px;color:#184899;font-size:14px;white-space:nowrap}
+section{border:1px solid #d3dfed;border-radius:16px;background:white;overflow:hidden}
+.chart{padding:18px 24px 22px}.chart p{font-size:14px;color:#49617b;margin-top:4px}
+#bars{position:relative;display:grid;grid-template-columns:repeat(12,1fr);gap:7px;margin:20px 0 0 36px}
+#bars:before,#bars:after{position:absolute;left:0;right:0;pointer-events:none;content:"";border-top:1px dashed #b8c7d9;z-index:1}
+#bars:before{bottom:66px}#bars:after{bottom:96px}
+.scale{position:absolute;left:-38px;color:#536984;font:13px Consolas,monospace}.s35{bottom:59px}.s65{bottom:89px}
+button{color:inherit;font:inherit;cursor:pointer;background:#fff;border:1px solid #c6d5e6;padding:6px 13px;border-radius:7px}button:hover{background:#edf4ff}button:focus-visible,a:focus-visible{outline:3px solid #1654d4;outline-offset:2px}
+.bar{position:relative;display:flex;height:159px;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0;gap:3px;background:transparent;border:none;padding:0;color:#4e627a}
+.bar b{font:700 15px Consolas,monospace;color:#233f5e;position:relative;z-index:2;background:white;border-radius:3px;padding:0 2px}
+.bar i{display:block;background:var(--bar);width:min(64%,35px);height:var(--height);min-height:2px;border-radius:4px 4px 0 0;opacity:.6}
+.bar span{font:600 13px/28px Consolas,monospace;height:28px}
+.bar[aria-pressed=true]{background:#eaf2ff;color:#134fc0;box-shadow:0 0 0 1px #457de6 inset}
+.bar[aria-pressed=true] i{opacity:1}.controls{margin-top:13px;flex-wrap:wrap}.controls div{gap:6px}.controls b{font-size:15px}
+.stage{margin-top:16px;align-items:stretch;gap:0}.primary{color:white;background:#112f52;min-width:235px;padding:24px 25px;display:flex;flex-direction:column;justify-content:center}
+.primary small{color:#b5d4fa}.primary h2{font-size:22px;line-height:1.45;margin:4px 0 10px}
+#score{font:700 58px/1.1 Consolas,monospace;letter-spacing:-2px;margin-right:8px}.grade{display:inline-block;padding:3px 10px;color:#102d4d;border-radius:4px;margin-top:12px;font-weight:700;background:var(--grade)}
+.explain{padding:22px 25px;flex:1;min-width:0}.metrics{gap:0;display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid #dce6f0;padding-bottom:15px;margin-bottom:14px}
+.metrics div{font-size:13px;color:#526982}.metrics b{display:block;color:#162f4c;font-size:18px;margin-top:2px}
+#why{color:#1558c5;font-weight:700;margin-right:7px}details{margin-top:15px}summary{color:#2158a8;font-size:14px;cursor:pointer}code{display:block;overflow-wrap:anywhere;background:#f2f5fa;padding:10px 12px;border-radius:6px;margin-top:8px;font-size:14px}footer{margin-top:18px}footer p{max-width:740px}
+@media(max-width:710px){main{padding:18px 14px}header{margin:22px 0 16px;align-items:flex-start;flex-wrap:wrap;gap:10px}h1{font-size:25px}header p{font-size:14px}header strong{font-size:12px}.stage{display:block}.primary{padding:16px 18px;display:grid;grid-template-columns:1fr auto;gap:5px}.primary h2{font-size:20px;margin:0}.primary div:nth-child(2){text-align:right}.grade{margin:0;font-size:13px}#score{font-size:32px}.explain,.chart{padding:16px}.metrics{grid-template-columns:1fr 1fr;gap:10px}.bar b{font-size:11px;padding:0}.bar span{font-size:11px}#bars{margin:6px 0 0 22px;gap:2px}.scale{font-size:11px;left:-24px}.controls{gap:9px}.controls b{font-size:14px}.controls button{font-size:14px;padding:5px 10px}nav{gap:6px}.primary{min-width:0}footer{font-size:13px}}
+</style>
+</head>
+<body><main>
+<nav><b>智能储物柜　/　课程设计</b><a href="https://github.com/202341052062/stm32-smart-cabinet">项目源码 ↗</a></nav>
+<header><div><h1>柜端评分回放</h1><p>选一条记录，查看传感器输入如何影响评分和报警来源。</p></div><strong>离线模拟 · 未连接设备</strong></header>
+<section class="chart"><b>12 组独立测试输入</b><p>横轴为用例编号。35 分进入预警，65 分进入险情。</p>
+<div id="bars" role="group" aria-label="按用例编号切换"><span class="scale s35">35</span><span class="scale s65">65</span></div>
+<div class="controls"><b id="label"></b><div><button id="prev">← 上一条</button><button id="next">下一条 →</button></div></div></section>
+<section class="stage" aria-live="polite">
+<div class="primary"><div><small id="number"></small><h2 id="case"></h2></div><div><span id="score"></span>分<br><span class="grade" id="level"></span></div></div>
+<div class="explain"><div class="metrics"><div>主要来源<b id="source"></b></div><div>柜门<b id="door"></b></div><div>闯入标志<b id="intrusion"></b></div><div>蜂鸣标志<b id="beep"></b></div></div>
+<p><span id="why"></span><span id="note"></span></p>
+<details><summary>查看 STM32 串口报文</summary><code id="raw"></code></details></div></section>
+<footer><p>数据由课程评分函数和模拟输入生成。这里回放独立用例，不代表连续采样或设备安全标准。</p>
+<a href="https://github.com/202341052062/stm32-smart-cabinet/blob/main/cabinet/fuzzy.c">查看评分函数 ↗</a></footer>
+<noscript>请开启浏览器 JavaScript 后查看回放。</noscript></main>
+<script type="application/json" id="samples">
+[
+  {
+    "id": "normal",
+    "label": "柜门关闭",
+    "why": "基准输入",
+    "note": "所有风险分项为零。选下一条，观察温度逐步偏离设定区间中心后评分如何变化。",
+    "wire": "#T,t=20.0,h=50.0,s=0,a=0,d=0,v=0,p=0,i=0,b=0,lv=0,rs=0,sc=0,lk=0,fn=0\r\n"
+  },
+  {
+    "id": "low34",
+    "label": "预警线下",
+    "why": "29.6 °C",
+    "note": "温度分项为 45。整数计算先在组内折减，再进行组间折减，综合得分为 34，离预警还差 1 分。",
+    "wire": "#T,t=29.6,h=50.0,s=0,a=0,d=0,v=0,p=0,i=0,b=0,lv=0,rs=34,sc=1,lk=0,fn=0\r\n"
+  },
+  {
+    "id": "warn35",
+    "label": "进入预警",
+    "why": "29.8 °C",
+    "note": "温度上升 0.2 °C，综合评分从 34 到 35。课程规则对预警线使用大于等于，因此刚到 35 就进入预警。",
+    "wire": "#T,t=29.8,h=50.0,s=0,a=0,d=0,v=0,p=0,i=0,b=1,lv=1,rs=35,sc=1,lk=0,fn=0\r\n"
+  },
+  {
+    "id": "warn64",
+    "label": "险情线下",
+    "why": "33.2 °C",
+    "note": "综合评分为 64。温度已经超过示例区间上限，评分仍处在预警区间。传感器阈值和综合等级阈值含义不同。",
+    "wire": "#T,t=33.2,h=50.0,s=0,a=0,d=0,v=0,p=0,i=0,b=1,lv=1,rs=64,sc=1,lk=0,fn=0\r\n"
+  },
+  {
+    "id": "high65",
+    "label": "进入险情",
+    "why": "33.3 °C",
+    "note": "温度多 0.1 °C 使评分达到 65，等级由预警变为险情。比较这两条记录可以检查阈值是否包含端点。",
+    "wire": "#T,t=33.3,h=50.0,s=0,a=0,d=0,v=0,p=0,i=0,b=1,lv=2,rs=65,sc=1,lk=0,fn=0\r\n"
+  },
+  {
+    "id": "invalid",
+    "label": "温湿度失效",
+    "why": "占位值",
+    "note": "测试输入关闭了温湿度有效标志。两个 0.0 是占位值，原串口行不含有效位，单看报文无法判断传感器是否失效。",
+    "wire": "#T,t=0.0,h=0.0,s=0,a=0,d=0,v=0,p=0,i=0,b=0,lv=0,rs=0,sc=0,lk=0,fn=0\r\n"
+  },
+  {
+    "id": "smoke",
+    "label": "烟雾异常",
+    "why": "环境项失效",
+    "note": "即使温湿度不可用，烟雾仍单独参与评分。烟雾分项 100，组内取 90，组间折为 76.5，整数除法得到 76。",
+    "wire": "#T,t=0.0,h=0.0,s=100,a=0,d=0,v=0,p=0,i=0,b=1,lv=2,rs=76,sc=3,lk=0,fn=0\r\n"
+  },
+  {
+    "id": "vibration",
+    "label": "检测到振动",
+    "why": "事件下限",
+    "note": "振动分项为 70。综合计算后，振动事件把最低分设为 55，因此进入预警。",
+    "wire": "#T,t=20.0,h=50.0,s=0,a=0,d=0,v=1,p=0,i=0,b=1,lv=1,rs=55,sc=6,lk=0,fn=0\r\n"
+  },
+  {
+    "id": "authorized",
+    "label": "授权开门",
+    "why": "撤防取物",
+    "note": "已授权开门的门磁分项为 15，撤防分项为 25。分数为 18，门开标志为 1，闯入标志仍为 0。授权情境来自测试输入。",
+    "wire": "#T,t=20.0,h=50.0,s=0,a=0,d=1,v=0,p=0,i=0,b=0,lv=0,rs=18,sc=10,lk=0,fn=0\r\n"
+  },
+  {
+    "id": "door",
+    "label": "异常开门",
+    "why": "闯入标志",
+    "note": "闯入标志置位，触发至少 90 分的规则。这条与授权开门的门磁读数相同，两个场景的闯入标志不同。",
+    "wire": "#T,t=20.0,h=50.0,s=0,a=0,d=1,v=0,p=0,i=1,b=1,lv=2,rs=90,sc=5,lk=0,fn=0\r\n"
+  },
+  {
+    "id": "combined",
+    "label": "烟雾与闯入",
+    "why": "两项并列",
+    "note": "烟雾与门磁分项同为 100。程序按顺序保留先遇到的烟雾，闯入规则仍把总分提高到 90。只看主要来源就会忽略闯入标志。",
+    "wire": "#T,t=20.0,h=50.0,s=100,a=0,d=1,v=0,p=0,i=1,b=1,lv=2,rs=90,sc=3,lk=0,fn=0\r\n"
+  },
+  {
+    "id": "reset",
+    "label": "恢复基准",
+    "why": "独立样本",
+    "note": "重新输入基准条件后得到 0 分。这里验证评分函数不会把上一个样本的异常带入下一次计算，实际设备消警时间需另测。",
+    "wire": "#T,t=20.0,h=50.0,s=0,a=0,d=0,v=0,p=0,i=0,b=0,lv=0,rs=0,sc=0,lk=0,fn=0\r\n"
+  }
+]
+</script>
+<script>
+'use strict';
+const get=id=>document.getElementById(id);
+const samples=JSON.parse(get('samples').textContent);
+const records=samples.map(s=>Object.fromEntries(s.wire.trim().split(',').slice(1).map(item=>item.split('='))));
+const sources=['无','温度','湿度','烟雾','空气质量','门磁','振动','人体感应','刷卡结果','未授权次数','布防状态'];
+const pad=n=>String(n).padStart(2,'0');
+const buttons=records.map((r,i)=>{
+ const b=document.createElement('button');
+ b.className='bar';
+ b.style.setProperty('--bar',['#138574','#d78713','#d64949'][r.lv]);
+ b.style.setProperty('--height',r.rs+'px');
+ b.setAttribute('aria-label',pad(i+1)+' '+samples[i].label+' '+r.rs+' 分');
+ b.title=b.getAttribute('aria-label');
+ const score=document.createElement('b'),index=document.createElement('span');
+ score.textContent=r.rs;index.textContent=pad(i+1);
+ b.append(score,document.createElement('i'),index);
+ b.onclick=()=>select(i);
+ b.onkeydown=e=>{
+  if(['ArrowLeft','ArrowRight'].includes(e.key)){
+   e.preventDefault();select(i+(e.key==='ArrowRight'?1:-1));buttons[position].focus();
+  }
+ };
+ get('bars').append(b);
+ return b;
+});
+let position;
+function select(i){
+ position=(i+samples.length)%samples.length;
+ const s=samples[position],r=records[position],idx=pad(position+1);
+ buttons.forEach((b,j)=>b.setAttribute('aria-pressed',j===position));
+ const data={label:idx+' / '+samples.length+'　'+s.label,number:'CASE '+idx,case:s.label,
+  score:r.rs,level:['正常','预警','险情'][r.lv],source:sources[r.sc],
+  door:+r.d?'已打开':'已关闭',intrusion:+r.i?'有':'无',beep:+r.b?'开启':'关闭',
+  why:s.why,note:s.note,raw:s.wire.trimEnd()+'\\r\\n'};
+ for(const [key,val] of Object.entries(data))get(key).textContent=val;
+ get('level').style.setProperty('--grade',['#8ae1d3','#ffe09d','#ffbcb5'][r.lv]);
+}
+get('prev').onclick=()=>select(position-1);
+get('next').onclick=()=>select(position+1);
+const target=samples.findIndex(s=>s.id===location.hash.slice(1));
+select(target<0?10:target);
+</script></body></html>
